@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEditor.UIElements;
 using UnityEngine.SceneManagement;
 using TMPro;
 
@@ -60,6 +61,14 @@ public class MicrogameManager : MonoBehaviour
 
     [Header("Pause Screen")]
     public bool gamePaused;
+
+    [Header("Instructions Pop Up")]
+    [SerializeField] private bool showInstructions; //instructions pop up addition
+    [SerializeField] private GameObject instructionTextBox; //instructions pop up addition
+    private InstructionsMG instructionsMG; //instructions pop up addition
+    private List<string> seenMicrogames = new(); //instructions pop up addition
+    private Coroutine instructionTimeOutCoroutine; //instructions pop up addition
+    [SerializeField] private float instructionDisplayTime = 4f; //instructions pop up addition
 
     [Header("Narrative (tap-to-advance dialogue)")]
     [SerializeField] private DialoguePlayer dialoguePlayer;
@@ -148,6 +157,8 @@ public class MicrogameManager : MonoBehaviour
 
         UpdateLivesUI();
         UpdateGameCountUI();
+
+        instructionsMG = instructionTextBox.GetComponent<InstructionsMG>(); //instructions pop up addition
 
         roundRoutine = StartCoroutine(RunSession());
     }
@@ -242,7 +253,7 @@ public class MicrogameManager : MonoBehaviour
             Debug.LogError($"{chosenObject.name} has no MicrogameBase-derived component!");
             yield break;
         }
-
+        ShowMicrogameInstructions(); //instructions pop up addition
         // "READY?" beat
         if (readyBanner != null) readyBanner.SetActive(true);
         if (instructionText != null) instructionText.text = activeMicrogame.Instruction;
@@ -320,6 +331,38 @@ public class MicrogameManager : MonoBehaviour
         UpdateGameCountUI();
 
         yield return new WaitForSeconds(0.3f); // brief beat before next round
+    }
+    private void ShowMicrogameInstructions() //instructions pop up addition
+    {
+        showInstructions = true;
+        if (instructionTextBox != null && activeMicrogame != null && instructionsMG != null && showInstructions)
+        {
+            Debug.Log($"Showing instructions for microgame: {activeMicrogame.MicrogameName}");
+            instructionTextBox.SetActive(true);
+            instructionsMG.DisplayInstructions(activeMicrogame.Instruction);
+            instructionsMG.DisplayName(activeMicrogame.MicrogameName);
+            instructionsMG.DisplayAdditionalText(activeMicrogame.AdditionalText);
+        }
+        instructionTimeOutCoroutine = StartCoroutine(InstructionTimeout()); // Start the timeout coroutine
+
+    }
+    public void HideMicrogameInstructions() //instructions pop up addition
+    {
+        StopCoroutine(instructionTimeOutCoroutine); // Stop the coroutine after it finishes
+        if (instructionsMG != null)
+        {
+            instructionTextBox.gameObject.SetActive(false);
+        }
+        showInstructions = true;
+        Time.timeScale = 1f; // Resume the game
+        Debug.Log("Hiding instructions and resuming game.");
+    }
+
+    private IEnumerator InstructionTimeout() //instructions pop up addition
+    {
+        yield return new WaitForSecondsRealtime(instructionDisplayTime);
+        HideMicrogameInstructions();
+        Debug.Log("Instructions timeout reached. Hiding instructions.");
     }
 
     private GameObject PickNextMicrogame()

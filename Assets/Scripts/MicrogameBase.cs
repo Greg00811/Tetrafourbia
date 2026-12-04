@@ -16,9 +16,13 @@ public abstract class MicrogameBase : MonoBehaviour, IMicrogame
     [Header("Microgame Info")]
     [SerializeField] protected string instruction = "DO IT!";
     [SerializeField] protected float baseTimeLimit = 4f; // 4 seconds - on theme!
+    [SerializeField] private string microgameName = "Microgame";  //instructions pop up addition
+    [SerializeField] private string additionalText = " ";  //instructions pop up addition
 
     public string Instruction => instruction;
     public float BaseTimeLimit => baseTimeLimit;
+    public string MicrogameName => microgameName;  //instructions pop up addition
+    public string AdditionalText => additionalText;  //instructions pop up addition
 
     /// <summary>
     /// When true, the manager gives this microgame its full Base Time Limit
