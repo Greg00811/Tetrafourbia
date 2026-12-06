@@ -6125,7 +6125,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &558419313
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11670,8 +11670,8 @@ MonoBehaviour:
   statusText: {fileID: 1132989593}
   officeObject: {fileID: 1734788520}
   worldOrigin: {x: 5000, y: 0, z: 0}
-  leftEnemySprite: {fileID: 21300000, guid: 1004ec48366881447995fd39fdbf87f0, type: 3}
-  rightEnemySprite: {fileID: 21300000, guid: cc9973ac1f02cff4f92a54ccdebdc233, type: 3}
+  leftEnemySprite: {fileID: 21300000, guid: c2e6902725e76454db79d23560bf46c2, type: 3}
+  rightEnemySprite: {fileID: 21300000, guid: d3efa70f10d611d4fbf3706ea43c2971, type: 3}
   enemyHeight: 100
   enemyWidth: 50
   viewResolution: {x: 720, y: 1280}
@@ -19933,7 +19933,7 @@ RectTransform:
   m_Father: {fileID: 773256234}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 10, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
