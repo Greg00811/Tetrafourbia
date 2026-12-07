@@ -11,8 +11,7 @@ using UnityEngine.UI;
 /// 
 /// [IMPORTANT]
 /// Obstacle behavior script is located in Assets>MiniGameAssets>DinosaurGame
-
-
+/// </summary>
 public class DinosaurGame : MicrogameBase
 {
     [Header("Obstacle Settings")]
@@ -34,17 +33,21 @@ public class DinosaurGame : MicrogameBase
     [SerializeField] private GameObject playerPrefab;
     [SerializeField] private Transform playerParent;
 
-
-
+    private GameObject playerInstance; // the player currently in the scene, so we can always remove it
+    private bool finished = true;      // true = not running (or result already reported), so Update does nothing
 
     public override void StartMicrogame()
     {
-        GameObject player = Instantiate(playerPrefab);
-        player.transform.SetParent(playerParent, false);
+        // Safety: clear anything left over from a previous play (e.g. after a win).
+        CleanUp();
 
-        playerTransform = player.GetComponent<RectTransform>();
+        playerInstance = Instantiate(playerPrefab);
+        playerInstance.transform.SetParent(playerParent, false);
+
+        playerTransform = playerInstance.GetComponent<RectTransform>();
         playerDead = false;
         playerGrounded = true;
+        finished = false;
         obstaclesCount = 0;
         obstaclesDestroyed = 0;
         jumpButton.onClick.RemoveAllListeners();
@@ -55,20 +58,28 @@ public class DinosaurGame : MicrogameBase
 
     private void Update()
     {
-        if (playerDead == true)
+        // After the result is reported the object may stay on screen for a moment,
+        // so make sure we only report once.
+        if (finished) return;
+
+        if (playerDead)
         {
-            StopCoroutine(spawnCoroutine);
+            finished = true;
+            StopSpawning();
             ReportResult(false);
             ForceStop();
+            return;
         }
+
         if (obstaclesCount == 4)
         {
-            StopCoroutine(spawnCoroutine);
+            StopSpawning();
         }
-        if (obstaclesDestroyed == 4 && playerDead == false)
-        {
-            ReportResult(true);
 
+        if (obstaclesDestroyed == 4)
+        {
+            finished = true;
+            ReportResult(true);
         }
     }
 
@@ -83,22 +94,35 @@ public class DinosaurGame : MicrogameBase
         }
     }
 
+    private void StopSpawning()
+    {
+        if (spawnCoroutine != null)
+        {
+            StopCoroutine(spawnCoroutine);
+            spawnCoroutine = null;
+        }
+    }
+
     private void HandleJumpClick(Button button)
     {
-        if (playerGrounded == true)
+        if (playerGrounded == true && playerTransform != null)
         {
             playerGrounded = false;
             Debug.Log("Jumping");
             Vector2 pos = playerTransform.anchoredPosition;
             pos.y += jumpHeight;
             playerTransform.anchoredPosition = pos;
-            StartCoroutine (PlayerDown());
+            StartCoroutine(PlayerDown());
         }
     }
 
     private IEnumerator PlayerDown()
     {
         yield return new WaitForSeconds(jumpTime);
+
+        // The player may have been destroyed while we were waiting.
+        if (playerTransform == null) yield break;
+
         Vector2 pos = playerTransform.anchoredPosition;
         pos.y -= jumpHeight;
         playerTransform.anchoredPosition = pos;
@@ -116,15 +140,42 @@ public class DinosaurGame : MicrogameBase
         }
         Debug.Log(tag + "Obstacles destroyed");
     }
+
+    /// <summary>Removes the player and every obstacle.</summary>
+    private void CleanUp()
+    {
+        StopSpawning();
+        DestroyObstacles("DinosaurGameObstacle");
+
+        if (playerInstance != null)
+        {
+            Destroy(playerInstance);
+            playerInstance = null;
+        }
+        playerTransform = null;
+
+        // Also catches any stray player that was tagged, just in case.
+        DestroyObstacles("DinosaurGamePlayer");
+    }
+
     public void FailState()
     {
         Debug.Log("player lost");
         playerDead = true;
     }
+
     public override void ForceStop()
     {
-        DestroyObstacles("DinosaurGameObstacle");
-        DestroyObstacles("DinosaurGamePlayer");
+        finished = true;
+        CleanUp();
         base.ForceStop();
+    }
+
+    // The manager hides the microgame after the result has played out.
+    // Clean up here so a win doesn't leave a player behind for the next play.
+    private void OnDisable()
+    {
+        finished = true;
+        CleanUp();
     }
 }

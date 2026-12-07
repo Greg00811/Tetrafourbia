@@ -4436,7 +4436,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: THERAPY SUCCESSFULL
+  m_text: 'THERAPY
+
+    SUCCESSFULL'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 45c0e8db94047a143b45309811d11267, type: 2}
   m_sharedMaterial: {fileID: -2283375176962096917, guid: 45c0e8db94047a143b45309811d11267, type: 2}
@@ -18178,6 +18180,7 @@ MonoBehaviour:
   speedRampEveryNGames: 4
   speedRampMultiplier: 0.9
   minimumTimeLimit: 1.2
+  resultLingerTime: 0.8
   normalRunLength: 16
   practiceRounds: 44
   instructionText: {fileID: 686868568}
@@ -18220,10 +18223,14 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 11400000, guid: 7d227a358bf3afd46ab41f4373718e17, type: 2}
   gamesPerInterlude: 1
+  playNarrativeOnlyOnce: 1
   livesBreakScreen: {fileID: 1827713189}
-  finaleEnabled: 1
+  finaleEnabled: 0
   finaleMicrogame: {fileID: 984548280}
   finaleIntroSequence: {fileID: 11400000, guid: 7d36d59a176f3584d855f507f810f2f1, type: 2}
+  hideUIDuringFinale: 1
+  hideDuringFinale:
+  - {fileID: 1273705593}
   mainMenuSceneName: MainMenu
 --- !u!1 &1515347944
 GameObject:
@@ -21485,7 +21492,7 @@ MonoBehaviour:
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
   m_ReferenceResolution: {x: 800, y: 600}
-  m_ScreenMatchMode: 0
+  m_ScreenMatchMode: 1
   m_MatchWidthOrHeight: 0
   m_PhysicalUnit: 3
   m_FallbackScreenDPI: 96

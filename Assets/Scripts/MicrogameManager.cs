@@ -33,6 +33,7 @@ public class MicrogameManager : MonoBehaviour
     [SerializeField] private int speedRampEveryNGames = 4; // ramp up every 4 clears
     [SerializeField] private float speedRampMultiplier = 0.9f; // time limit shrinks 10% per ramp
     [SerializeField] private float minimumTimeLimit = 1.2f;
+    [SerializeField] private float resultLingerTime = 0.8f; // how long the finished microgame keeps playing out
 
     [Header("Run Lengths")]
     [SerializeField] private int normalRunLength = 8;  // games in a normal run from START
@@ -67,6 +68,9 @@ public class MicrogameManager : MonoBehaviour
     [SerializeField] private NarrativeSequence[] interludeSequences;   // played in order, one per break
     [SerializeField] private int gamesPerInterlude = 4;                // break after every 4 rounds played
 
+    [Tooltip("Each story beat plays only once ever (saved between sessions), like a tutorial. Untick while testing to see them every run.")]
+    [SerializeField] private bool playNarrativeOnlyOnce = true;
+
     [Header("Between-Round Lives Break")]
     [SerializeField] private LivesBreakScreen livesBreakScreen;
 
@@ -75,6 +79,10 @@ public class MicrogameManager : MonoBehaviour
     [SerializeField] private bool finaleEnabled = true;
     [SerializeField] private GameObject finaleMicrogame;
     [SerializeField] private NarrativeSequence finaleIntroSequence;
+    [Tooltip("Hides the instruction text, lives, game count and timer while the boss minigame is being played.")]
+    [SerializeField] private bool hideUIDuringFinale = true;
+    [Tooltip("Optional extra objects to hide during the boss minigame (frames, backgrounds, etc.).")]
+    [SerializeField] private GameObject[] hideDuringFinale;
 
     [Header("Scene Flow")]
     [SerializeField] private string mainMenuSceneName = "MainMenu";
@@ -87,6 +95,7 @@ public class MicrogameManager : MonoBehaviour
     private bool finaleWon;
     private bool sessionBroken; // set if setup is wrong, so we stop instead of erroring every frame
     private GameObject practiceMicrogame; // set when replaying a single level
+    private GameObject lingeringMicrogame; // finished microgame still on screen, hidden later
     private int currentLives;
     private float currentTimeLimitMultiplier = 1f;
     private List<GameObject> shuffledBag = new List<GameObject>();
@@ -119,8 +128,8 @@ public class MicrogameManager : MonoBehaviour
         {
             if (level < microgamePrefabsOrObjects.Length)
                 practiceMicrogame = microgamePrefabsOrObjects[level];
-            else if (level == microgamePrefabsOrObjects.Length && FinaleActive)
-                practiceMicrogame = finaleMicrogame;
+            else if (level == microgamePrefabsOrObjects.Length && finaleMicrogame != null)
+                practiceMicrogame = finaleMicrogame; // practice ignores the "Finale Enabled" tickbox
         }
 
         if (practiceMicrogame == null)
@@ -155,7 +164,7 @@ public class MicrogameManager : MonoBehaviour
     private IEnumerator RunSession()
     {
         // Story beat before anything else starts.
-        if (practiceMicrogame == null) yield return StartCoroutine(PlayNarrative(introSequence));
+        if (practiceMicrogame == null) yield return StartCoroutine(PlayNarrativeOnce(introSequence, "Intro"));
 
         while (gamesClearedCount < totalGamesThisSession && currentLives > 0 && !sessionBroken)
         {
@@ -176,6 +185,8 @@ public class MicrogameManager : MonoBehaviour
                 yield return StartCoroutine(livesBreakScreen.Show(currentLives, lostLife, wonRound));
             }
 
+            HideLingeringMicrogame(); // the finished microgame stays up until the lives screen is done
+
             // Story beat after every Nth round - but not if the session just ended,
             // since the results screen takes over from there.
             bool sessionOver = gamesClearedCount >= totalGamesThisSession || currentLives <= 0;
@@ -184,7 +195,7 @@ public class MicrogameManager : MonoBehaviour
             if (practiceMicrogame == null && !sessionOver && interludeDue
                 && interludeSequences != null && interludeIndex < interludeSequences.Length)
             {
-                yield return StartCoroutine(PlayNarrative(interludeSequences[interludeIndex]));
+                yield return StartCoroutine(PlayNarrativeOnce(interludeSequences[interludeIndex], "Interlude" + interludeIndex));
                 interludeIndex++;
             }
         }
@@ -193,7 +204,7 @@ public class MicrogameManager : MonoBehaviour
         // Losing it costs a life and replays it until you win or run out of lives.
         if (practiceMicrogame == null && FinaleActive && gamesClearedCount >= totalGamesThisSession && currentLives > 0)
         {
-            yield return StartCoroutine(PlayNarrative(finaleIntroSequence));
+            yield return StartCoroutine(PlayNarrativeOnce(finaleIntroSequence, "Finale"));
 
             while (!finaleWon && currentLives > 0)
             {
@@ -204,6 +215,8 @@ public class MicrogameManager : MonoBehaviour
                 {
                     yield return StartCoroutine(livesBreakScreen.Show(currentLives, true, false));
                 }
+
+                HideLingeringMicrogame();
             }
         }
 
@@ -217,9 +230,73 @@ public class MicrogameManager : MonoBehaviour
         yield return StartCoroutine(dialoguePlayer.Play(sequence));
     }
 
+    private const string NarrativePrefPrefix = "NarrativeSeen_";
+
+    /// <summary>
+    /// Plays a sequence only if it has never been finished before, then remembers it.
+    /// If "Play Narrative Only Once" is off, it just plays every time.
+    /// </summary>
+    private IEnumerator PlayNarrativeOnce(NarrativeSequence sequence, string id)
+    {
+        if (sequence == null) yield break;
+
+        string key = NarrativePrefPrefix + id;
+        if (playNarrativeOnlyOnce && PlayerPrefs.GetInt(key, 0) == 1) yield break;
+
+        yield return StartCoroutine(PlayNarrative(sequence));
+
+        // Only counts as seen if there was a dialogue player to actually show it.
+        if (dialoguePlayer != null)
+        {
+            PlayerPrefs.SetInt(key, 1);
+            PlayerPrefs.Save();
+        }
+    }
+
+    /// <summary>Makes every story beat play again. Right-click the component header to run it.</summary>
+    [ContextMenu("Reset Narrative Progress")]
+    public void ResetNarrativeProgress()
+    {
+        PlayerPrefs.DeleteKey(NarrativePrefPrefix + "Intro");
+        PlayerPrefs.DeleteKey(NarrativePrefPrefix + "Finale");
+
+        int count = interludeSequences != null ? interludeSequences.Length : 0;
+        for (int i = 0; i < count; i++)
+            PlayerPrefs.DeleteKey(NarrativePrefPrefix + "Interlude" + i);
+
+        PlayerPrefs.Save();
+    }
+
+    /// <summary>Shows or hides the in-game UI (instruction, lives, game count, timer, plus any extras).</summary>
+    private void SetGameplayUIVisible(bool visible)
+    {
+        if (instructionText != null) instructionText.gameObject.SetActive(visible);
+        if (livesText != null) livesText.gameObject.SetActive(visible);
+        if (gameCountText != null) gameCountText.gameObject.SetActive(visible);
+        if (timerSlider != null) timerSlider.gameObject.SetActive(visible);
+
+        if (hideDuringFinale == null) return;
+        foreach (var obj in hideDuringFinale)
+        {
+            if (obj != null) obj.SetActive(visible);
+        }
+    }
+
+    /// <summary>Hides the microgame that was left on screen after its round ended.</summary>
+    private void HideLingeringMicrogame()
+    {
+        if (lingeringMicrogame != null)
+        {
+            lingeringMicrogame.SetActive(false);
+            lingeringMicrogame = null;
+        }
+    }
+
     private IEnumerator PlayOneRound(GameObject forcedMicrogame = null, bool countsTowardTotal = true)
     {
         gamePaused = false;
+        HideLingeringMicrogame();
+
         // Ramp difficulty every N clears (not for the finale, which is picked by hand).
         if (forcedMicrogame == null && gamesClearedCount > 0 && gamesClearedCount % speedRampEveryNGames == 0)
         {
@@ -279,6 +356,10 @@ public class MicrogameManager : MonoBehaviour
             aware.SetDifficulty(1f / currentTimeLimitMultiplier);
 
         // Run the actual microgame with a shrinking timer.
+        // The boss minigame plays with the normal UI hidden.
+        bool hideUI = hideUIDuringFinale && finaleMicrogame != null && chosenObject == finaleMicrogame;
+        if (hideUI) SetGameplayUIVisible(false);
+
         chosenObject.SetActive(true);
         activeMicrogame.StartMicrogame();
 
@@ -303,7 +384,9 @@ public class MicrogameManager : MonoBehaviour
             won = activeMicrogame.TimeoutCountsAsWin;
         }
 
-        chosenObject.SetActive(false);
+        // Don't hide it yet: leave it on screen so its animations and sound effects can finish.
+        // The timer is already frozen because the loop above has exited.
+        lingeringMicrogame = chosenObject;
 
         lastRoundWon = won;
 
@@ -319,7 +402,9 @@ public class MicrogameManager : MonoBehaviour
         UpdateLivesUI();
         UpdateGameCountUI();
 
-        yield return new WaitForSeconds(0.3f); // brief beat before next round
+        yield return new WaitForSeconds(resultLingerTime); // let the result play out
+
+        if (hideUI) SetGameplayUIVisible(true);
     }
 
     private GameObject PickNextMicrogame()
@@ -360,6 +445,8 @@ public class MicrogameManager : MonoBehaviour
 
     private void EndSession()
     {
+        HideLingeringMicrogame();
+
         // The finale only has to be beaten if it is enabled.
         bool clearedAll = gamesClearedCount >= totalGamesThisSession
             && (practiceMicrogame != null || !FinaleActive || finaleWon);
