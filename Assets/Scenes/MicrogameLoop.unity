@@ -4575,10 +4575,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: (R) Door
+  m_text: (R) DOOR
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 67a9355005a4bcf4ba31eb5c4a214284, type: 2}
+  m_sharedMaterial: {fileID: -1173933135510259019, guid: 67a9355005a4bcf4ba31eb5c4a214284, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -4602,8 +4602,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 24
-  m_fontSizeBase: 24
+  m_fontSize: 20
+  m_fontSizeBase: 20
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -12407,12 +12407,14 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Light
+  m_text: '(L)
+
+    LIGHT
 
 '
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 67a9355005a4bcf4ba31eb5c4a214284, type: 2}
+  m_sharedMaterial: {fileID: -1173933135510259019, guid: 67a9355005a4bcf4ba31eb5c4a214284, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -12436,8 +12438,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 100
-  m_fontSizeBase: 100
+  m_fontSize: 40
+  m_fontSizeBase: 40
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -16871,12 +16873,14 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Light
+  m_text: '(R)
+
+    LIGHT
 
 '
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 67a9355005a4bcf4ba31eb5c4a214284, type: 2}
+  m_sharedMaterial: {fileID: -1173933135510259019, guid: 67a9355005a4bcf4ba31eb5c4a214284, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -16900,8 +16904,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 100
-  m_fontSizeBase: 100
+  m_fontSize: 40
+  m_fontSizeBase: 40
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -20643,10 +20647,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: (L) Door
+  m_text: (L) DOOR
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 67a9355005a4bcf4ba31eb5c4a214284, type: 2}
+  m_sharedMaterial: {fileID: -1173933135510259019, guid: 67a9355005a4bcf4ba31eb5c4a214284, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -20670,8 +20674,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 24
-  m_fontSizeBase: 24
+  m_fontSize: 20
+  m_fontSizeBase: 20
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -20743,7 +20747,7 @@ MonoBehaviour:
   cameraPoint: {fileID: 463496428}
   left:
     door: {fileID: 1473676321}
-    closeOffset: {x: 0, y: -2.5, z: 0}
+    closeOffset: {x: 0, y: 0.3, z: 0}
     lightObject: {fileID: 2070222434}
     enemyStagePoints:
     - {fileID: 1147992254}
@@ -20751,7 +20755,7 @@ MonoBehaviour:
     - {fileID: 991847320}
   right:
     door: {fileID: 1075851867}
-    closeOffset: {x: 0, y: -2.5, z: 0}
+    closeOffset: {x: 0, y: 0.3, z: 0}
     lightObject: {fileID: 1750369467}
     enemyStagePoints:
     - {fileID: 1115141245}
